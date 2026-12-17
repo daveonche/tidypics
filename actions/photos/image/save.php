@@ -15,7 +15,7 @@ $guid = (int) get_input('guid');
 elgg_make_sticky_form('tidypics');
 
 if (empty($title)) {
-	return elgg_error_response(elgg_echo('image:blank'), REFERER);
+	return elgg_error_response(elgg_echo('image:blank'), REFERRER);
 }
 
 $image = get_entity($guid);
@@ -23,13 +23,17 @@ $image = get_entity($guid);
 $image->title = $title;
 $image->description = $description;
 if ($tags) {
-	$image->tags = string_to_tag_array($tags);
+	if (is_string($tags)) {
+		$image->tags = elgg_string_to_array($tags);
+	} else {
+		$image->tags = $tags;
+	}
 } else {
 	$image->deleteMetadata('tags');
 }
 
 if (!$image->save()) {
-	return elgg_error_response(elgg_echo('image:error'), REFERER);
+	return elgg_error_response(elgg_echo('image:error'), REFERRER);
 }
 
 elgg_clear_sticky_form('tidypics');

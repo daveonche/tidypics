@@ -6,10 +6,11 @@
  * @license http://www.gnu.org/licenses/gpl-2.0.html GNU General Public License v2
  */
 
-$guid = elgg_extract('guid', $vars);
+$guid = (int) elgg_extract('guid', $vars);
 $image = get_entity($guid);
 
-$disposition = elgg_extract('disposition', $vars, 'attachment');
+$disposition = elgg_extract('disposition', $vars);
+$disposition = ($disposition == 'inline') ? 'inline' : 'attachment';
 
 if ($image instanceof TidypicsImage) {
 	$filename = $image->originalfilename;
@@ -21,7 +22,7 @@ if ($image instanceof TidypicsImage) {
 	$contents = $image->grabFile();
 
 	if (empty($contents)) {
-		forward(elgg_get_simplecache_url("tidypics/image_error_large.png"));
+		elgg_redirect_response(elgg_get_simplecache_url("tidypics/image_error_large.png"));
 	} else {
 		// expires every 60 days
 		$expires = 60*60*60*24;
@@ -36,5 +37,5 @@ if ($image instanceof TidypicsImage) {
 
 	exit;
 } else {
-	register_error(elgg_echo("image:downloadfailed"));
+	elgg_error_response(elgg_echo("image:downloadfailed"));
 }

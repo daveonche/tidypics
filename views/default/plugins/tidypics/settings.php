@@ -6,13 +6,13 @@
 /* @var $plugin ElggPlugin */
 $plugin = elgg_extract('entity', $vars);
 
-if (tidypics_is_upgrade_available()) {
-	echo elgg_format_element('div', ['class' => 'elgg-admin-notices'], elgg_autop(elgg_view('output/url', [
-		'text' => elgg_echo('tidypics:upgrade'),
-		'href' => 'action/photos/admin/upgrade',
-		'is_action' => true,
-	])));
-}
+// if (TidypicsTidypics::tidypics_is_upgrade_available()) {
+// 	echo elgg_format_element('div', ['class' => 'elgg-admin-notices'], elgg_autop(elgg_view('output/url', [
+// 		'text' => elgg_echo('tidypics:upgrade'),
+// 		'href' => 'action/photos/admin/upgrade',
+// 		'is_action' => true,
+// 	])));
+// }
 
 // show navigation tabs
 echo elgg_view('photos/tabs', ['tab' => 'settings']);
@@ -21,7 +21,7 @@ echo elgg_view('photos/tabs', ['tab' => 'settings']);
 $content_main = '';
 
 // enable/disable some options
-$checkboxes = ['tagging', 'restrict_tagging', 'view_count', 'uploader', 'exif', 'download_link' , 'slideshow'];
+$checkboxes = ['tagging', 'restrict_tagging', 'view_count', 'uploader', 'exif', 'download_link' , 'slideshow', 'extended_sidebar_menu'];
 foreach ($checkboxes as $checkbox) {
 	$content_main .= elgg_view_field([
 		'#type' => 'checkbox',
@@ -119,7 +119,7 @@ $content_img_lib .= elgg_view_field([
 	'#type' => 'select',
 	'#label' => elgg_echo('tidypics:settings:image_lib'),
 	'name' => 'params[image_lib]',
-	'options_values' => tidypics_get_image_libraries(),
+	'options_values' => TidypicsTidypics::tidypics_get_image_libraries(),
 	'value' => $plugin->image_lib,
 ]);
 

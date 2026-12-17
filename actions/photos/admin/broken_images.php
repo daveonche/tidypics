@@ -7,7 +7,7 @@
  *
  * @uses bool  $_REQUEST['delete'] Delete images
  * @uses array $_REQUEST['images'] Array of GUIDs to delete. (Required if delete == true)
- * 
+ *
  */
 
 set_time_limit(0);
@@ -18,7 +18,7 @@ $logtime = get_input('time', false);
 
 if (!$logtime) {
 	error_log('invalid log time');
-	return elgg_error_response('invalid log time', REFERER);
+	return elgg_error_response('invalid log time', REFERRER);
 }
 
 $log = tidypics_get_log_location($logtime);
@@ -30,11 +30,11 @@ $running_logtime = elgg_get_plugin_setting('tidypics_current_log', 'tidypics');
 if ($running_logtime == $logtime && !$delete) {
 	// this is a duplicate thread
 	error_log('duplicate thread');
-	return elgg_error_response('duplicate thread', REFERER);
+	return elgg_error_response('duplicate thread', REFERRER);
 }
 
-elgg_set_plugin_setting('tidypics_current_log', $logtime, 'tidypics');
-
+$plugin = elgg_get_plugin_from_id('tidypics');
+$plugin->setSetting('tidypics_current_log', $logtime);
 
 function tidypics_batch_delete_images() {
 	// delete
@@ -51,9 +51,9 @@ function tidypics_batch_delete_images() {
 		'limit' => false,
 	];
 
-	$images = elgg_get_entities_from_metadata(array_merge($options, ['batch' => true, 'batch_inc_offset' => false]));
+	$images = elgg_get_entities(array_merge($options, ['batch' => true, 'batch_inc_offset' => false]));
 
-	$total = elgg_get_entities_from_metadata(array_merge($options, ['count' => true]));
+	$total = elgg_get_entities(array_merge($options, ['count' => true]));
 	file_put_contents($log, "Starting deletion of {$total} images" . "\n", FILE_APPEND); 
 	$i = 0;
 	$count = 0;
@@ -73,7 +73,7 @@ function tidypics_batch_delete_images() {
 	}
 
 	$message = elgg_format_element('div', ['class' => 'done'], "Completed: Deleted {$i}, skipped {$j}, of {$total}.");
-	file_put_contents($log, $message . "\n", FILE_APPEND); 
+	file_put_contents($log, $message . "\n", FILE_APPEND);
 }
 
 
@@ -93,7 +93,7 @@ function tidypics_batch_find_images() {
 	$count = 0;
 	$bad_images = 0;
 	$total = elgg_get_entities(array_merge($options, ['count' => true]));
-	file_put_contents($log, "Starting scan of {$total} images" . "\n", FILE_APPEND); 
+	file_put_contents($log, "Starting scan of {$total} images" . "\n", FILE_APPEND);
 	foreach ($images as $image) {
 		$count++;
 
@@ -110,14 +110,14 @@ function tidypics_batch_find_images() {
 		}
 	}
 
-	$message = elgg_format_element('div', ['class' => 'done'], 
+	$message = elgg_format_element('div', ['class' => 'done'],
 		elgg_format_element('a', [
 			'href' => '#',
 			'class' => 'elgg-button elgg-button-submit',
 			'id' => 'elgg-tidypics-broken-images-delete',
 			'data-time' => $logtime,
 		], "Delete {$bad_images} broken images"));
-	file_put_contents($log, $message . "\n", FILE_APPEND); 
+	file_put_contents($log, $message . "\n", FILE_APPEND);
 }
 
 

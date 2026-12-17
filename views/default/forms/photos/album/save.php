@@ -9,7 +9,7 @@
 $title = elgg_extract('title', $vars, '');
 $description = elgg_extract('description', $vars, '');
 $tags = elgg_extract('tags', $vars, '');
-$access_id = elgg_extract('access_id', $vars, get_default_access());
+$access_id = elgg_extract('access_id', $vars, elgg_get_default_access());
 $container_guid = elgg_extract('container_guid', $vars, elgg_get_page_owner_guid());
 $guid = elgg_extract('guid', $vars, 0);
 
@@ -61,7 +61,7 @@ echo elgg_view_field([
 
 $footer = elgg_view_field([
 	'#type' => 'submit',
-	'value' => elgg_echo('save'),
+	'text' => elgg_echo('save'),
 ]);
 
 elgg_set_form_footer($footer);

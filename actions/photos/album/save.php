@@ -18,7 +18,7 @@ $guid = (int) get_input('guid');
 elgg_make_sticky_form('tidypics');
 
 if (empty($title)) {
-	return elgg_error_response(elgg_echo('album:blank'), REFERER);
+	return elgg_error_response(elgg_echo('album:blank'), REFERRER);
 }
 
 if ($guid) {
@@ -31,7 +31,7 @@ if ($guid) {
 			'limit' => false,
 			'batch' => true,
 		]);
-		foreach($images as $image) {
+		foreach ($images as $image) {
 			$image->access_id = $access_id;
 			$image->save();
 		}
@@ -42,7 +42,7 @@ if ($guid) {
 			'limit' => false,
 			'batch' => true,
 		]);
-		foreach($batches as $batch) {
+		foreach ($batches as $batch) {
 			$batch->access_id = $access_id;
 			$batch->save();
 		}
@@ -56,14 +56,18 @@ $album->owner_guid = elgg_get_logged_in_user_guid();
 $album->access_id = $access_id;
 $album->title = $title;
 $album->description = $description;
-if($tags) {
-	$album->tags = string_to_tag_array($tags);
+if ($tags) {
+	if (is_string($tags)) {
+		$album->tags = elgg_string_to_array($tags);
+	} else {
+		$album->tags = $tags;
+	}
 } else {
 	$album->deleteMetadata('tags');
 }
 
 if (!$album->save()) {
-	return elgg_error_response(elgg_echo('album:error'), REFERER);
+	return elgg_error_response(elgg_echo('album:error'), REFERRER);
 }
 
 elgg_clear_sticky_form('tidypics');

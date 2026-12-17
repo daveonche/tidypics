@@ -35,7 +35,7 @@ class TidypicsImage extends ElggFile {
 	 * @param array $data
 	 * @return bool
 	 */
-	public function save($data = null) {
+	public function save($data = null) : bool {
 		if (!parent::save()) {
 			return false;
 		}
@@ -56,16 +56,16 @@ class TidypicsImage extends ElggFile {
 	 *
 	 * @return bool
 	 */
-	public function delete($follow_symlinks = true) {
+	public function delete(bool $follow_symlinks = true): bool {
 		// check if batch should be deleted
-		$batch = elgg_get_entities_from_relationship([
+		$batch = elgg_get_entities([
 			'relationship' => 'belongs_to_batch',
 			'relationship_guid' => $this->guid,
 			'inverse_relationship' => false,
 		]);
 		if ($batch) {
 			$batch = $batch[0];
-			$count = elgg_get_entities_from_relationship([
+			$count = elgg_get_entities([
 				'relationship' => 'belongs_to_batch',
 				'relationship_guid' => $batch->guid,
 				'inverse_relationship' => true,
@@ -109,7 +109,7 @@ class TidypicsImage extends ElggFile {
 	 *
 	 * @return string
 	 */
-	public function getURL() {
+	public function getURL(): string {
 		$title = elgg_get_friendly_title($this->getTitle());
 		$url = "photos/image/$this->guid/$title";
 		return elgg_normalize_url($url);
@@ -120,7 +120,16 @@ class TidypicsImage extends ElggFile {
 	 *
 	 * @return string
 	 */
-	public function getIconURL($size = 'small') {
+	public function getIconURL(string|array $params = []): string {
+		$size = 'small';
+		if (is_string($params)) {
+			$size = $params;
+		} else if (is_array($params)) {
+			if (isset($params['size'])) {
+				$size = $params['size'];
+			}
+		}
+		
 		if ($size == 'tiny') {
 			$size = 'thumb';
 		}
@@ -173,8 +182,7 @@ class TidypicsImage extends ElggFile {
 				"unique" => $unique_viewers,
 				"mine" => $my_views,
 			];
-		}
-		else {
+		} else {
 			$view_info = [
 				"total" => 0,
 				"unique" => 0,
@@ -196,8 +204,8 @@ class TidypicsImage extends ElggFile {
 			$viewer_guid = elgg_get_logged_in_user_guid();
 		}
 
-		if ($viewer_guid != $this->owner_guid && tp_is_person()) {
-			create_annotation($this->getGUID(), "tp_view", "1", "integer", $viewer_guid, ACCESS_PUBLIC);
+		if ($viewer_guid != $this->owner_guid && TidypicsTidypics::tp_is_person()) {
+			$this->annotate('tp_view', 1, ACCESS_PUBLIC, $viewer_guid);
 		}
 	}
 
@@ -234,16 +242,14 @@ class TidypicsImage extends ElggFile {
 		// @ added as a fix to prevent PHP Warning: exif_read_data(...): Illegal IFD size
 		$exif = @exif_read_data($data['tmp_name']);
 		$orientation = isset($exif['Orientation']) ? $exif['Orientation'] : 0;
-		if($orientation != 0 || $orientation != 1) {
+		if ($orientation != 0 || $orientation != 1) {
 
 			$imageLib = elgg_get_plugin_setting('image_lib', 'tidypics');
 
 			if ($imageLib == 'ImageMagick') {
 				// ImageMagick command line
 				$im_path = elgg_get_plugin_setting('im_path', 'tidypics');
-				if (!$im_path) {
-					$im_path = "/usr/bin/";
-				}
+
 				if (substr($im_path, strlen($im_path)-1, 1) != "/") {
 					$im_path .= "/";
 				}
@@ -258,7 +264,7 @@ class TidypicsImage extends ElggFile {
 				$rotate = false;
 				$flop = false;
 				$angle = 0;
-				switch($orientation) {
+				switch ($orientation) {
 					case 2:
 						$rotate = false;
 						$flop = true;
@@ -309,13 +315,13 @@ class TidypicsImage extends ElggFile {
 				$imagick->setImageOrientation(imagick::ORIENTATION_TOPLEFT);
 				$imagick->writeImage($data['tmp_name']);
 				$imagick->clear();
-				$imagick->destroy(); 
+				$imagick->destroy();
 			} else {
 				// make sure the in memory image size does not exceed memory available
 				$imginfo = getimagesize($data['tmp_name']);
 				$requiredMemory1 = ceil($imginfo[0] * $imginfo[1] * 5.35);
 				$requiredMemory2 = ceil($imginfo[0] * $imginfo[1] * ($imginfo['bits'] / 8) * $imginfo['channels'] * 2.5);
-				$requiredMemory = (int)max($requiredMemory1, $requiredMemory2);
+				$requiredMemory = (int) max($requiredMemory1, $requiredMemory2);
 
 				$mem_avail = elgg_get_ini_setting_in_bytes('memory_limit');
 				$mem_used = memory_get_usage();
@@ -326,7 +332,7 @@ class TidypicsImage extends ElggFile {
 					$rotate = false;
 					$flip = false;
 					$angle = 0;
-					switch($orientation) {
+					switch ($orientation) {
 						case 2:
 							$rotate = false;
 							$flip = true;
@@ -408,7 +414,7 @@ class TidypicsImage extends ElggFile {
 
 		// we need to make sure the directory for the album exists
 		// @note for group albums, the photos are distributed among the users
-		$dir = tp_get_img_dir($this->getContainerGUID());
+		$dir = TidypicsTidypics::tp_get_img_dir($this->getContainerGUID());
 		if (!file_exists($dir)) {
 			mkdir($dir, 0755, true);
 		}
@@ -422,7 +428,7 @@ class TidypicsImage extends ElggFile {
 		}
 
 		$owner = $this->getOwnerEntity();
-		$owner->image_repo_size = (int)$owner->image_repo_size + $this->getSize();
+		$owner->image_repo_size = (int) $owner->image_repo_size + $this->getSize();
 
 		return true;
 	}
@@ -436,36 +442,36 @@ class TidypicsImage extends ElggFile {
 		if ($data['error']) {
 			if ($data['error'] == 1) {
 				trigger_error('Tidypics warning: image exceeded server php upload limit', E_USER_WARNING);
-				throw new Exception(elgg_echo('tidypics:image_mem'));
+				throw new \Elgg\Exceptions\PluginException(elgg_echo('tidypics:image_mem'));
 			} else {
-				throw new Exception(elgg_echo('tidypics:unk_error'));
+				throw new \Elgg\Exceptions\PluginException(elgg_echo('tidypics:unk_error'));
 			}
 		}
 
 		// must be an image
-		if (!tp_upload_check_format($data['type'])) {
-			throw new Exception(elgg_echo('tidypics:not_image'));
+		if (!TidypicsUpload::tp_upload_check_format($data['type'])) {
+			throw new \Elgg\Exceptions\PluginException(elgg_echo('tidypics:not_image'));
 		}
 
 		// make sure file does not exceed memory limit
-		if (!tp_upload_check_max_size($data['size'])) {
-			throw new Exception(elgg_echo('tidypics:image_mem'));
+		if (!TidypicsUpload::tp_upload_check_max_size($data['size'])) {
+			throw new \Elgg\Exceptions\PluginException(elgg_echo('tidypics:image_mem'));
 		}
 
 		// make sure the in memory image size does not exceed memory available
 		$imginfo = getimagesize($data['tmp_name']);
 		$requiredMemory1 = ceil($imginfo[0] * $imginfo[1] * 5.35);
 		$requiredMemory2 = ceil($imginfo[0] * $imginfo[1] * ($imginfo['bits'] / 8) * $imginfo['channels'] * 2.5);
-		$requiredMemory = (int)max($requiredMemory1, $requiredMemory2);
+		$requiredMemory = (int) max($requiredMemory1, $requiredMemory2);
 		$image_lib = elgg_get_plugin_setting('image_lib', 'tidypics');
-		if (!tp_upload_memory_check($image_lib, $requiredMemory)) {
+		if (!TidypicsUpload::tp_upload_memory_check($image_lib, $requiredMemory)) {
 			trigger_error('Tidypics warning: image memory size too large for resizing so rejecting', E_USER_WARNING);
-			throw new Exception(elgg_echo('tidypics:image_pixels'));
+			throw new \Elgg\Exceptions\PluginException(elgg_echo('tidypics:image_pixels'));
 		}
 
 		// make sure file fits quota
-		if (!tp_upload_check_quota($data['size'], elgg_get_logged_in_user_guid())) {
-			throw new Exception(elgg_echo('tidypics:cannot_upload_exceeds_quota'));
+		if (!TidypicsUpload::tp_upload_check_quota($data['size'], elgg_get_logged_in_user_guid())) {
+			throw new \Elgg\Exceptions\PluginException(elgg_echo('tidypics:cannot_upload_exceeds_quota'));
 		}
 	}
 
@@ -481,16 +487,16 @@ class TidypicsImage extends ElggFile {
 
 		if ($imageLib == 'ImageMagick') {
 			// ImageMagick command line
-			if (tp_create_im_cmdline_thumbnails($this, $prefix, $filename) != true) {
+			if (TidypicsResize::tp_create_im_cmdline_thumbnails($this, $prefix, $filename) != true) {
 				trigger_error('Tidypics warning: failed to create thumbnails - ImageMagick command line', E_USER_WARNING);
 			}
 		} else if ($imageLib == 'ImageMagickPHP') {
 			// imagick php extension
-			if (tp_create_imagick_thumbnails($this, $prefix, $filename) != true) {
+			if (TidypicsResize::tp_create_imagick_thumbnails($this, $prefix, $filename) != true) {
 				trigger_error('Tidypics warning: failed to create thumbnails - ImageMagick PHP', E_USER_WARNING);
 			}
 		} else {
-			if (tp_create_gd_thumbnails($this, $prefix, $filename) != true) {
+			if (TidypicsResize::tp_create_gd_thumbnails($this, $prefix, $filename) != true) {
 				trigger_error('Tidypics warning: failed to create thumbnails - GD', E_USER_WARNING);
 			}
 		}
@@ -538,7 +544,7 @@ class TidypicsImage extends ElggFile {
 	 * @warning image file must be saved first
 	 */
 	public function extractExifData() {
-		td_get_exif($this);
+		TidypicsExif::td_get_exif($this);
 	}
 
 	/**

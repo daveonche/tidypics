@@ -13,25 +13,25 @@ set_input('tidypics_action_name', 'tidypics_photo_upload');
 $guid = (int) get_input('guid');
 $album = get_entity($guid);
 if (!($album instanceof TidypicsAlbum)) {
-	return elgg_error_response(elgg_echo('tidypics:baduploadform'), REFERER);
+	return elgg_error_response(elgg_echo('tidypics:baduploadform'), REFERRER);
 }
 
 // post limit exceeded
 if (count($_FILES) == 0) {
 	trigger_error('Tidypics warning: user exceeded post limit on image upload', E_USER_WARNING);
-	return elgg_error_response(elgg_echo('tidypics:exceedpostlimit'), REFERER);
+	return elgg_error_response(elgg_echo('tidypics:exceedpostlimit'), REFERRER);
 }
 
 // test to make sure at least 1 image was selected by user
 $num_images = 0;
-foreach($_FILES['images']['name'] as $name) {
+foreach ($_FILES['images']['name'] as $name) {
 	if (!empty($name)) {
 		$num_images++;
 	}
 }
 if ($num_images == 0) {
 	// have user try again
-	return elgg_error_response(elgg_echo('tidypics:noimages'), REFERER);
+	return elgg_error_response(elgg_echo('tidypics:noimages'), REFERRER);
 }
 
 // create the image object for each upload
@@ -50,7 +50,7 @@ foreach ($_FILES['images']['name'] as $index => $value) {
 
 	$name = htmlspecialchars($data['name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 
-	$mime = tp_upload_get_mimetype($name);
+	$mime = TidypicsUpload::tp_upload_get_mimetype($name);
 
 	$image = new TidypicsImage();
 	$image->title = $name;
@@ -89,7 +89,8 @@ if (count($uploaded_images)) {
 	$batch->container_guid = $album->getGUID();
 	if ($batch->save()) {
 		foreach ($uploaded_images as $uploaded_guid) {
-			add_entity_relationship($uploaded_guid, "belongs_to_batch", $batch->getGUID());
+			$uploaded_image = get_entity($uploaded_guid);
+			$uploaded_image->addRelationship($batch->getGUID(), 'belongs_to_batch');
 		}
 	}
 
@@ -164,7 +165,7 @@ if (count($not_uploaded) > 0) {
 
 	if (count($uploaded_images) == 0) {
 		//upload failed, so forward to previous page
-		return elgg_error_response($error, REFERER);
+		return elgg_error_response($error, REFERRER);
 	} else {
 		// some images did upload so we fall through
 		return elgg_error_response($error, "photos/edit/$batch->guid");

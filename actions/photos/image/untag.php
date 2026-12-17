@@ -6,38 +6,43 @@
 $annotation = elgg_get_annotation_from_id(get_input('annotation_id'));
 
 if (!$annotation instanceof ElggAnnotation || $annotation->name != 'phototag') {
-	return elgg_error_response(elgg_echo('tidypics:phototagging:delete:error'), REFERER);
+	return elgg_error_response(elgg_echo('tidypics:phototagging:delete:error'), REFERRER);
 }
 
 if (!$annotation->canEdit()) {
-	return elgg_error_response(elgg_echo('tidypics:phototagging:delete:error'), REFERER);
+	return elgg_error_response(elgg_echo('tidypics:phototagging:delete:error'), REFERRER);
 }
 
 $entity_guid = $annotation->entity_guid;
 
 $image = get_entity($entity_guid);
-if (!$image) {
-	return elgg_error_response(elgg_echo('tidypics:phototagging:error'), REFERER);
+if (!($image instanceof TidypicsImage) {
+	return elgg_error_response(elgg_echo('tidypics:phototagging:error'), REFERRER);
 }
 
 $value = $annotation->value;
 
 if (!$annotation->delete()) {
-	return elgg_error_response(elgg_echo('tidypics:phototagging:delete:error'), REFERER);
+	return elgg_error_response(elgg_echo('tidypics:phototagging:delete:error'), REFERRER);
 }
 
 // KJ - now remove any user tag relationship
 $tag = unserialize($value);
 if ($tag->type == 'user') {
-	remove_entity_relationship($tag->value, 'phototag', $entity_guid);
+	if ($tagging_user = get_user($tag->value)) {
+		$tagging_user->removeRelationship($entity_guid, 'phototag');
+	}
 } else if ($tag->type == 'word') {
-	$obsolete_tags = string_to_tag_array($tag->value);
-
+	if (is_string($tag->value)) {
+		$obsolete_tags = elgg_string_to_array($tag->value);
+	} else {
+		$obsolete_tags = $tag->value;
+	}
 	// delete normal tags if they exists
-	if (is_array($image->tags)) {
+	if (isset($image->tags) && is_array($image->tags)) {
 		$tagarray = [];
 		$removed_tags = [];
-		foreach($image->tags as $image_tag) {
+		foreach ($image->tags as $image_tag) {
 			if ((!in_array($image_tag, $obsolete_tags)) || (in_array($image_tag, $removed_tags))) {
 				$tagarray[] = $image_tag;
 			} else {
@@ -55,4 +60,4 @@ if ($tag->type == 'user') {
 	}
 }
 
-return elgg_ok_response('', elgg_echo('tidypics:phototagging:delete:success'), REFERER);
+return elgg_ok_response('', elgg_echo('tidypics:phototagging:delete:success'), REFERRER);

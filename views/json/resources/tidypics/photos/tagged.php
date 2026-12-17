@@ -1,13 +1,13 @@
 <?php
 
 $offset = (int) get_input('offset', 0);
-$limit = (int) get_input('limit', 16);
+$limit = (int) get_input('limit', 25);
 
 $guid = (int) get_input('guid', false);
 $user = get_entity($guid);
 
 if ($user instanceof ElggUser) {
-	$images = elgg_get_entities_from_relationship([
+	$images = elgg_get_entities([
 		'relationship' => 'phototag',
 		'relationship_guid' => $user->guid,
 		'inverse_relationship' => false,
@@ -16,7 +16,7 @@ if ($user instanceof ElggUser) {
 		'limit' => $limit,
 		'offset' => $offset,
 	]);
-	echo tidypics_slideshow_json_data($images);
+	echo TidypicsTidypics::tidypics_slideshow_json_data($images);
 } else {
 	echo json_encode([]);
 }

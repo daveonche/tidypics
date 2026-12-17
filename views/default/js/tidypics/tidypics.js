@@ -1,13 +1,29 @@
 define(function(require) {
 	var elgg = require("elgg");
 	var $ = require("jquery");
+	var hooks = require("elgg/hooks");
+	require('jquery.colorbox');
+	require('tidypics-jquery-ui/widgets/sortable');
+
+	function boxstyle(identifier) {
+		var opts = {};
+		var defaults = elgg.data.lightbox;
+		if (!defaults.reposition) {
+			// don't move colorbox on small viewports https://github.com/Elgg/Elgg/issues/5312
+			defaults.reposition = $(window).height() > 600;
+		}
+		var settings = $.extend({}, defaults, opts);
+		var values = hooks.trigger('getOptions', 'ui.lightbox', null, settings);
+		$(identifier).colorbox(values);
+	}
 
 	function init() {
 		if ($(".tidypics-lightbox").length) {
 			$(".tidypics-lightbox").colorbox({
 				photo:true,
 				maxWidth:'95%',
-				maxHeight:'95%'
+				maxHeight:'95%',
+				onOpen: boxstyle(".tidypics-lightbox")
 			});
 			$("#cboxOverlay").css("z-index", "10100");
 			$("#colorbox").css("z-index", "10101");
@@ -15,8 +31,10 @@ define(function(require) {
 
 		if ($(".tidypics-river-lightbox").length) {
 			$(".tidypics-river-lightbox").colorbox({
+				width:'640px',
 				maxWidth:'95%',
 				maxHeight:'95%',
+				onOpen: boxstyle(".tidypics-river-lightbox"),
 				onComplete: function() {
 					$(this).colorbox.resize();
 				}
@@ -26,7 +44,9 @@ define(function(require) {
 		}
 
 		if ($(".tidypics-selectalbum-lightbox").length) {
-			$(".tidypics-selectalbum-lightbox").colorbox();
+			$(".tidypics-selectalbum-lightbox").colorbox({
+				onOpen: boxstyle(".tidypics-selectalbum-lightbox")
+			});
 			$("#cboxOverlay").css("z-index", "10100");
 			$("#colorbox").css("z-index", "10101");
 		}
@@ -38,7 +58,8 @@ define(function(require) {
 				maxWidth: '95%',
 				maxHeight: '95%',
 				title: false,
-				arrowKey: false
+				arrowKey: false,
+				onOpen: boxstyle(".tidypics-slideshow-lightbox")
 			});
 			$("#cboxOverlay").css("z-index", "10100");
 			$("#colorbox").css("z-index", "10101");

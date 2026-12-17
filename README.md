@@ -1,8 +1,8 @@
-Tidypics plugin for Elgg 2.3 and newer Elgg 2.X
+Tidypics plugin for Elgg 5.0 and newer Elgg 5.X
 ===============================================
 
-Latest Version: 2.3.6  
-Released: 2018-09-16  
+Latest Version: 5.0.2  
+Released: 2024-11-01  
 Contact: iionly@gmx.de  
 License: GNU General Public License version 2  
 Copyright: (c) iionly 2013, (C) Cash Costello 2011
@@ -11,7 +11,7 @@ Copyright: (c) iionly 2013, (C) Cash Costello 2011
 Description
 -----------
 
-The photo gallery plugin for Elgg 2.3 (and later versions 2.X).
+The photo gallery plugin for Elgg 5.0 (and later versions 5.X).
 
 
 Features

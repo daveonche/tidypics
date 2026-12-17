@@ -40,7 +40,7 @@ class TidypicsAlbum extends ElggObject {
 	 *
 	 * @return bool
 	 */
-	public function save() {
+	public function save() : bool {
 		if (!isset($this->new_album)) {
 			$this->new_album = 1;
 		}
@@ -53,7 +53,7 @@ class TidypicsAlbum extends ElggObject {
 			return false;
 		}
 
-		mkdir(tp_get_img_dir($this->guid), 0755, true);
+		mkdir(TidypicsTidypics::tp_get_img_dir($this->guid), 0755, true);
 
 		return true;
 	}
@@ -63,7 +63,7 @@ class TidypicsAlbum extends ElggObject {
 	 *
 	 * @return bool
 	 */
-	public function delete($recursive = true) {
+	public function delete(bool $recursive = true): bool {
 		$this->deleteImages();
 		$this->deleteAlbumDir();
 
@@ -84,7 +84,7 @@ class TidypicsAlbum extends ElggObject {
 	 *
 	 * @return string
 	 */
-	public function getURL() {
+	public function getURL(): string {
 		$title = elgg_get_friendly_title($this->getTitle());
 		$url = "photos/album/$this->guid/$title";
 		return elgg_normalize_url($url);
@@ -127,7 +127,7 @@ class TidypicsAlbum extends ElggObject {
 
 		$defaults = [
 			'count' => $count,
-			'limit' => (int) get_input('limit', 16),
+			'limit' => (int) get_input('limit', 25),
 			'offset' => (int) get_input('offset', 0),
 			'full_view' => false,
 			'list_type' => 'gallery',
@@ -220,9 +220,13 @@ class TidypicsAlbum extends ElggObject {
 		$guidsString = implode(',', $list);
 
 		$list = elgg_get_entities([
-			'wheres' => ["e.guid IN ($guidsString)"],
-			'order_by' => "FIELD(e.guid, $guidsString)",
-			'callback' => 'tp_guid_callback',
+			'wheres' => function(\Elgg\Database\QueryBuilder $qb, $alias) use ($guidsString) {
+ 				return $qb->compare('e.guid', 'IN', $guidsString); // comparison of int with string element of imploded array!
+			},
+			'order_by' => [
+				new \Elgg\Database\Clauses\OrderByClause("FIELD(e.guid, $guidsString)"),
+			],
+			'callback' => 'TidypicsTidypics::tp_guid_callback',
 			'limit' => false,
 		]);
 		return $list;
@@ -313,7 +317,7 @@ class TidypicsAlbum extends ElggObject {
 	 * @param int $imageGuid
 	 * @return bool
 	 */
-	public function removeImage($imageGuid)  {
+	public function removeImage($imageGuid) {
 		$imageList = $this->getImageList();
 		$key = array_search($imageGuid, $imageList);
 		if ($key === false) {
@@ -368,7 +372,7 @@ class TidypicsAlbum extends ElggObject {
 	protected function deleteAlbumDir() {
 		$tmpfile = new ElggFile();
 		$tmpfile->setFilename('image/' . $this->guid . '/._tmp_del_tidypics_album_');
-		$tmpfile->subtype = TidypicsImage::SUBTYPE;
+		$tmpfile->setSubtype(TidypicsImage::SUBTYPE);
 		$tmpfile->owner_guid = $this->owner_guid;
 		$tmpfile->container_guid = $this->guid;
 		$tmpfile->open("write");

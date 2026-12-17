@@ -10,7 +10,7 @@ $batch = get_input('batch');
 $album_guid = (int) get_input('album_guid');
 $img_river_view = elgg_get_plugin_setting('img_river_view', 'tidypics');
 
-$images = elgg_get_entities_from_metadata([
+$images = elgg_get_entities([
 	'type' => 'object',
 	'subtype' => TidypicsImage::SUBTYPE,
 	'metadata_names' => 'batch',
@@ -19,7 +19,7 @@ $images = elgg_get_entities_from_metadata([
 ]);
 
 if (!$images) {
-	return elgg_error_response(elgg_echo('tidypics:noimages'), REFERER);
+	return elgg_error_response(elgg_echo('tidypics:noimages'), REFERRER);
 }
 
 $album = get_entity($album_guid);
@@ -27,7 +27,7 @@ if (!($album instanceof TidypicsAlbum)) {
 	foreach ($images as $image) {
 		$image->delete();
 	}
-	return elgg_error_response(elgg_echo('album:invalid_album'), REFERER);
+	return elgg_error_response(elgg_echo('album:invalid_album'), REFERRER);
 }
 
 // Create a new batch object to contain these photos
@@ -37,7 +37,7 @@ $batch->container_guid = $album->guid;
 
 if ($batch->save()) {
 	foreach ($images as $image) {
-		add_entity_relationship($image->guid, "belongs_to_batch", $batch->getGUID());
+		$image->addRelationship($batch->getGUID(), 'belongs_to_batch');
 	}
 }
 
@@ -50,7 +50,7 @@ if ($img_river_view == "batch" && !($album->new_album)) {
 		'object_guid' => $batch->getGUID(),
 		'target_guid' => $album->getGUID(),
 	]);
-}  else if ($img_river_view == "1" && !($album->new_album)) {
+} else if ($img_river_view == "1" && !($album->new_album)) {
 	elgg_create_river_item([
 		'view' => 'river/object/tidypics_batch/create_single_image',
 		'action_type' => 'create',

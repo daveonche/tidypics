@@ -28,7 +28,7 @@ function tp_readable_size($bytes) {
 
 $disablefunc = explode(',', ini_get('disable_functions'));
 $exec_avail = elgg_echo('tidypics:disabled');
-if (is_callable('exec') && !in_array('exec',$disablefunc)) {
+if (is_callable('exec') && !in_array('exec', $disablefunc)) {
 	$exec_avail = elgg_echo('tidypics:enabled');
 }
 
@@ -96,6 +96,11 @@ $rows[] = elgg_format_element('tr', [], implode('', [
 $rows[] = elgg_format_element('tr', [], implode('', [
 	elgg_format_element('td', [], 'GD imagegif'),
 	elgg_format_element('td', [], is_callable('imagegif') ? elgg_echo('tidypics:enabled') : elgg_echo('tidypics:disabled')),
+	elgg_format_element('td', [], ''),
+]));
+$rows[] = elgg_format_element('tr', [], implode('', [
+	elgg_format_element('td', [], 'GD imagewebp'),
+	elgg_format_element('td', [], is_callable('imagewebp') ? elgg_echo('tidypics:enabled') : elgg_echo('tidypics:disabled')),
 	elgg_format_element('td', [], ''),
 ]));
 $rows[] = elgg_format_element('tr', [], implode('', [

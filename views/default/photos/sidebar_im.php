@@ -7,18 +7,22 @@ $base = elgg_get_site_url() . 'photos/';
 
 elgg_register_menu_item('page', [
 	'name' => 'A10_tiypics_siteimages',
-	'text' => elgg_echo('tidypics:siteimagesall'),
+	'text' => elgg_echo('collection:object:image:all'),
 	'href' => $base . 'siteimagesall',
 	'section' => 'A'
 ]);
 elgg_register_menu_item('page', [
 	'name' => 'A20_tiypics_albums',
-	'text' => elgg_echo('album:all'),
+	'text' => elgg_echo('collection:object:album:all'),
 	'href' => $base . 'all',
 	'section' => 'A'
 ]);
 
 $page = elgg_extract('page', $vars);
+$show_extended_sidebar_menu = elgg_get_plugin_setting('extended_sidebar_menu', 'tidypics');
+if ($show_extended_sidebar_menu && ($page != 'upload') && ($page != 'tp_view')) {
+	echo elgg_view('photos/sidebar/extended_menu', $vars);
+}
 switch ($page) {
 	case 'upload':
 		if (elgg_get_plugin_setting('quota', 'tidypics')) {
@@ -26,7 +30,6 @@ switch ($page) {
 		}
 		break;
 	case 'all':
-		echo elgg_view('photos/sidebar/extended_menu', $vars);
 		echo elgg_view('page/elements/comments_block', [
 			'subtypes' => TidypicsImage::SUBTYPE,
 		]);
@@ -35,7 +38,6 @@ switch ($page) {
 		]);
 		break;
 	case 'owner':
-		echo elgg_view('photos/sidebar/extended_menu', $vars);
 		echo elgg_view('page/elements/comments_block', [
 			'subtypes' => TidypicsImage::SUBTYPE,
 			'owner_guid' => elgg_get_page_owner_guid(),
@@ -44,9 +46,6 @@ switch ($page) {
 			'subtypes' => TidypicsImage::SUBTYPE,
 			'owner_guid' => elgg_get_page_owner_guid(),
 		]);
-		break;
-	case 'friends':
-		echo elgg_view('photos/sidebar/extended_menu', $vars);
 		break;
 	case 'tp_view':
 		$image = elgg_extract('image', $vars);
@@ -57,7 +56,7 @@ switch ($page) {
 
 			// list of tagged members in an image (code from Tagged people plugin by Kevin Jardine)
 			if (elgg_get_plugin_setting('tagging', 'tidypics')) {
-				$body = elgg_list_entities_from_relationship([
+				$body = elgg_list_entities([
 					'relationship' => 'phototag',
 					'relationship_guid' => $image->guid,
 					'inverse_relationship' => true,

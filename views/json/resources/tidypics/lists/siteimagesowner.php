@@ -1,7 +1,7 @@
 <?php
 
 $offset = (int) get_input('offset', 0);
-$limit = (int) get_input('limit', 16);
+$limit = (int) get_input('limit', 25);
 
 $owner_guid = elgg_extract('guid', $vars);
 $owner = get_entity($owner_guid);
@@ -14,7 +14,7 @@ if (!($owner instanceof ElggUser)) {
 			'limit' => $limit,
 			'offset' => $offset,
 		]);
-		echo tidypics_slideshow_json_data($images);
+		echo TidypicsTidypics::tidypics_slideshow_json_data($images);
 	} else {
 		echo json_encode([]);
 	}

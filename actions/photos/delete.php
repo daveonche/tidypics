@@ -10,12 +10,12 @@ $guid = (int) get_input('guid');
 $entity = get_entity($guid);
 if (!$entity) {
 	// unable to get Elgg entity
-	return elgg_error_response(elgg_echo('tidypics:deletefailed'), REFERER);
+	return elgg_error_response(elgg_echo('tidypics:deletefailed'), REFERRER);
 }
 
 if (!$entity->canEdit()) {
 	// user doesn't have permissions
-	return elgg_error_response(elgg_echo('tidypics:deletefailed'), REFERER);
+	return elgg_error_response(elgg_echo('tidypics:deletefailed'), REFERRER);
 }
 
 $container = $entity->getContainerEntity();
@@ -26,14 +26,14 @@ switch ($subtype) {
 		if ($container instanceof ElggUser) {
 			$forward_url = "photos/owner/$container->username";
 		} else {
-			$forward_url = "photos/group/$container->guid/all";
+			$forward_url = "photos/group/$container->guid";
 		}
 		break;
 	case TidypicsImage::SUBTYPE:
 		$forward_url = $container->getURL();
 		break;
 	default:
-		return elgg_ok_response('', '', REFERER);
+		return elgg_ok_response('', '', REFERRER);
 		break;
 }
 
